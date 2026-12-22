@@ -2,7 +2,8 @@ from google.adk.agents.llm_agent import Agent
 from .tools import (
     get_employee_details,
     get_department_details,
-    get_leave_balance
+    get_leave_balance,
+    get_saved_employee_leave_balance
 )
 
 root_agent = Agent(
@@ -50,7 +51,20 @@ root_agent = Agent(
 
     7. If a tool returns an error, communicate
        the error clearly.
+    Employee session state instructions:
 
+        1. When employee details are successfully retrieved,
+        the employee information is saved in session state.
+
+        2. If the user asks for the leave balance of the
+        previously selected employee, use
+        get_saved_employee_leave_balance.
+
+        3. If no employee has been selected in the current
+        session, ask the user for an employee ID.
+
+        4. Do not assume that a previously selected employee
+        is the same as the currently authenticated user.
     Important:
     All records are sample records used for learning.
     Do not treat them as authenticated or verified
@@ -59,6 +73,7 @@ root_agent = Agent(
     tools=[
         get_employee_details,
         get_department_details,
-        get_leave_balance
+        get_leave_balance,
+        get_saved_employee_leave_balance
     ]
 )

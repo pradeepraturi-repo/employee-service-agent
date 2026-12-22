@@ -24,8 +24,9 @@ EMPLOYEES = {
     }
 }
 
+from google.adk.tools import ToolContext
 
-def get_employee_details(employee_id: str) -> dict:
+def get_employee_details(employee_id: str, tool_context: ToolContext ) -> dict:
     """
     Retrieve employee details using the employee ID.
 
@@ -33,18 +34,20 @@ def get_employee_details(employee_id: str) -> dict:
         employee_id: The unique employee ID, such as E1001.
 
     Returns:
-        A dictionary containing employee details
-        or an error message if the employee is not found.
+        Employee details or an error message.
     """
 
     employee = EMPLOYEES.get(employee_id)
 
     if employee:
+        tool_context.state["current_employee_id"] = employee_id
+        tool_context.state["current_employee_name"] = employee["name"]
+        tool_context.state["current_employee_department"] = employee["department"]
         return {
             "status": "success",
-            "employee": employee
+            "employee": employee,
+             "message": "Employee details retrieved successfully."
         }
-
     return {
         "status": "error",
         "message": f"No employee found with ID {employee_id}"
@@ -142,3 +145,32 @@ def get_leave_balance(employee_id: str) -> dict:
         "status": "error",
         "message": f"Leave balance not found for employee {employee_id}."
     }
+
+def get_saved_employee_leave_balance( tool_context: ToolContext) ->dict:
+        """
+    Retrieve the leave balance for the employee
+    previously selected in the current conversation.
+
+    Returns:
+        Employee leave balance or an error message
+        if no employee has been selected.
+    """
+        employee_id = tool_context.state.get("current_employee_id")
+    
+        leave_balance = LEAVE_BALANCES.get(employee_id)
+            
+        if leave_balance:
+            return {
+                "status": "success",
+                "employee_id": employee_id,
+                "employee_name": tool_context.state.get(
+                    "current_employee_name"
+                ),
+                "leave_balance": leave_balance
+            }
+
+        return {
+            "status": "error",
+            "message": f"Leave balance not found for employee {employee_id}."
+        }
+    
